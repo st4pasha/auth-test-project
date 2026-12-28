@@ -1,6 +1,7 @@
 package service
 
 import (
+	"errors"
 	"jwt-prohect/internal/dto"
 	"jwt-prohect/internal/model"
 	"jwt-prohect/internal/repositories"
@@ -40,15 +41,18 @@ func RegisterUser(userDTO dto.UserDTO) (model.User, error) {
 
 func LoginUser(username string, pass string) (model.User, error) {
 
-	hashPass, err := bcrypt.GenerateFromPassword([]byte(pass), bcrypt.DefaultCost)
+	user, err := repositories.GetUser(username)
 
 	if err != nil {
-		return model.User{}, nil
+		return model.User{}, err
 	}
 
-	user, err := repositories.LoginUser(username, string(hashPass))
+	if err := bcrypt.CompareHashAndPassword([]byte(user.HashPass), []byte(pass)); err != nil {
 
-	if err != nil {
+		if errors.Is(err, bcrypt.ErrMismatchedHashAndPassword) {
+			return model.User{}, errors.New("invalid password")
+		}
+
 		return model.User{}, err
 	}
 

@@ -9,7 +9,6 @@ const urlLogin = "http://localhost:8080/login"
 
 let registerPassword = ref('')
 let registerUsername = ref('')
-let createdUser = ref(null)
 
 let loginUsername = ref('')
 let loginPassword = ref('')
@@ -41,7 +40,7 @@ async function RegisterUser() {
 
   alert("Регистация прошла успешно")
 
-  localStorage.setItem('token', data.token)
+  localStorage.setItem('token', data)
 
   router.push('/account')
 
@@ -76,7 +75,7 @@ async function LoginUser() {
 
   alert("Авторизация прошла успешно")
 
-  localStorage.setItem('token', data.token)
+  localStorage.setItem('token', data)
 
   router.push('/account')
 
@@ -112,8 +111,6 @@ function joinWithoutAcc() {
     <input type="text" v-model="registerUsername" placeholder="Введите логин"> Придумайте имя пользователя
     <input type="password" v-model="registerPassword" placeholder="Введите пароль"> Придумайте пароль для пользователя
     <button @click="RegisterUser"> Зарегистрироваться</button>
-
-    <p> {{ createdUser }}</p>
    </div>
 
 
