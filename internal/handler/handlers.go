@@ -3,12 +3,14 @@ package handler
 import (
 	"encoding/json"
 	"jwt-prohect/internal/dto"
+	"jwt-prohect/internal/model"
 	"jwt-prohect/internal/service"
 	"net/http"
 	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/cors"
 	"github.com/golang-jwt/jwt/v5"
 )
 
@@ -22,7 +24,14 @@ func handleRegisterUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	service.RegisterUser(input)
+	user, err := service.RegisterUser(input)
+
+	if err != nil {
+		http.Error(w, "Bad Request Error", http.StatusBadRequest)
+		return
+	}
+
+	sendToken(user, w)
 }
 
 func handleLogin(w http.ResponseWriter, r *http.Request) {
@@ -40,24 +49,7 @@ func handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	claims := jwt.MapClaims{
-		"user_id": user.ID,
-		"exp":     time.Now().Add(24 * time.Hour).Unix(),
-	}
-
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-
-	tokenStr, err := token.SignedString(secretKey)
-
-	if err != nil {
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		return
-	}
-
-	if err := json.NewEncoder(w).Encode(&tokenStr); err != nil {
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		return
-	}
+	sendToken(user, w)
 
 }
 
@@ -97,12 +89,39 @@ func handlePrivate(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func sendToken(user model.User, w http.ResponseWriter) {
+	claims := jwt.MapClaims{
+		"user_id": user.ID,
+		"exp":     time.Now().Add(24 * time.Hour).Unix(),
+	}
+
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+
+	tokenStr, err := token.SignedString(secretKey)
+
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	if err := json.NewEncoder(w).Encode(&tokenStr); err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+}
+
 func getSecretKey(t *jwt.Token) (any, error) {
 	return secretKey, nil
 }
 
 func RegisterHandlers() *chi.Mux {
 	r := chi.NewRouter()
+
+	r.Use(cors.Handler(cors.Options{
+		AllowedOrigins: []string{"http://localhost:5173"},
+		AllowedMethods: []string{"GET", "POST", "OPTIONS"},
+		AllowedHeaders: []string{"Accept", "Authorization", "Content-Type", "X-CSRF-Token"},
+	}))
 
 	r.Post("/register", handleRegisterUser)
 	r.Post("/login", handleLogin)
