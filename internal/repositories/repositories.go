@@ -10,7 +10,7 @@ var users = []model.User{}
 func RegisterUser(user model.User) (model.User, error) {
 
 	if _, err := GetUser(user.Username); err == nil {
-		return model.User{}, err
+		return model.User{}, errors.New("user is exists")
 	}
 
 	users = append(users, user)
