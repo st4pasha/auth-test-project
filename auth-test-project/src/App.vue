@@ -33,8 +33,6 @@ async function RegisterUser() {
 
   const data = await response.json()
 
-  createdUser.value = data
-
   registerUsername.value = ''
   registerPassword.value = ''
 
@@ -116,7 +114,8 @@ function joinWithoutAcc() {
 
    <div> <button @click="joinWithoutAcc"> Продолжить без аккаунта </button></div>
 
-
+   <RouterView />
+   
 </template>
 
 

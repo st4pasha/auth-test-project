@@ -27,13 +27,3 @@ func GetUser(username string) (model.User, error) {
 
 	return model.User{}, errors.New("user not found")
 }
-
-func LoginUser(username string, hashPass string) (model.User, error) {
-	for _, v := range users {
-		if v.Username == username && v.HashPass == hashPass {
-			return v, nil
-		}
-	}
-
-	return model.User{}, errors.New("invalid data")
-}
